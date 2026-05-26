@@ -1,0 +1,543 @@
+{% style %}
+  .ig-stories-section {
+    padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px 0;
+    background-color: {{ section.settings.bg_color }};
+    overflow: hidden;
+  }
+  
+  /* Thumbnail Strip */
+  .ig-stories-container {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 10px 20px;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none;  /* IE and Edge */
+  }
+  .ig-stories-container::-webkit-scrollbar {
+    display: none; /* Chrome, Safari and Opera */
+  }
+  
+  .ig-story-thumb-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    flex: 0 0 auto;
+    width: 85px;
+  }
+  
+  .ig-story-ring {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(45deg, {{ section.settings.ring_color_1 }}, {{ section.settings.ring_color_2 }});
+    padding: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    transition: transform 0.2s ease;
+  }
+  .ig-story-thumb-wrapper:hover .ig-story-ring {
+    transform: scale(1.05);
+  }
+  
+  .ig-story-ring-inner {
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    border-radius: 50%;
+    padding: 2px;
+  }
+
+  .ig-story-ring img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+  }
+  
+  .ig-story-title {
+    font-size: 12px;
+    text-align: center;
+    color: {{ section.settings.text_color }};
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+  }
+
+  /* Modal Styling */
+  .ig-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 999999;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .ig-modal.active {
+    display: flex;
+    opacity: 1;
+  }
+  
+  .ig-modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(5px);
+  }
+
+  .ig-modal-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    color: white;
+    font-size: 30px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    z-index: 10;
+  }
+
+  /* Navigation Arrows */
+  .ig-modal-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+    transition: background 0.2s;
+  }
+  .ig-modal-nav:hover { background: rgba(255,255,255,0.4); }
+  .ig-modal-nav.prev { left: 15%; }
+  .ig-modal-nav.next { right: 15%; }
+  .ig-modal-nav svg { width: 20px; height: 20px; fill: currentColor; }
+
+  /* Story Container */
+  .ig-story-content-box {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    height: 80vh;
+    max-height: 800px;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+    z-index: 5;
+    display: flex;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+
+  .ig-slide {
+    display: none;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  .ig-slide.active { display: block; }
+
+  .ig-slide-media {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Story Header overlay */
+  .ig-story-header-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, transparent 100%);
+    z-index: 2;
+  }
+
+  /* Progress Bars */
+  .ig-progress-container {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .ig-progress-bar {
+    flex: 1;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .ig-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #fff;
+    border-radius: 2px;
+  }
+
+  /* Author Info */
+  .ig-story-author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ig-story-author img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid rgba(255,255,255,0.5);
+  }
+  .ig-story-author span {
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+
+  /* Mobile Adjustments */
+  @media (max-width: 768px) {
+    .ig-story-content-box {
+      width: 100%;
+      height: 100vh;
+      max-height: 100vh;
+      border-radius: 0;
+    }
+    .ig-modal-nav {
+      display: none;
+    }
+    .ig-tap-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      z-index: 10;
+    }
+    .ig-tap-zone.prev { left: 0; }
+    .ig-tap-zone.next { right: 0; }
+  }
+{% endstyle %}
+
+<div class="ig-stories-section">
+  <div class="page-width">
+    {% if section.settings.title != blank %}
+      <h2 style="text-align: center; margin-bottom: 20px;">{{ section.settings.title }}</h2>
+    {% endif %}
+    
+    <div class="ig-stories-container">
+      {% for block in section.blocks %}
+        <div class="ig-story-thumb-wrapper" data-index="{{ forloop.index0 }}">
+          <div class="ig-story-ring">
+            <div class="ig-story-ring-inner">
+              {% if block.settings.thumbnail != blank %}
+                <img src="{{ block.settings.thumbnail | image_url: width: 150, height: 150, crop: 'center' }}" width="150" height="150" alt="{{ block.settings.title | escape }}" loading="lazy">
+              {% else %}
+                {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+              {% endif %}
+            </div>
+          </div>
+          <span class="ig-story-title">{{ block.settings.title }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="ig-modal" id="ig-story-modal">
+  <div class="ig-modal-overlay"></div>
+  <button class="ig-modal-close">&times;</button>
+  
+  <button class="ig-modal-nav prev">
+    <svg viewBox="0 0 24 24"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z"/></svg>
+  </button>
+  
+  <div class="ig-story-content-box">
+    <div class="ig-tap-zone prev"></div>
+    <div class="ig-tap-zone next"></div>
+
+    <div class="ig-story-header-overlay">
+      <div class="ig-progress-container">
+        {% for block in section.blocks %}
+          <div class="ig-progress-bar"><div class="ig-progress-fill" id="progress-{{ forloop.index0 }}"></div></div>
+        {% endfor %}
+      </div>
+      <div class="ig-story-author" id="ig-current-author">
+        <img src="" id="ig-author-img" alt="Author Thumbnail" width="32" height="32">
+        <span id="ig-author-name"></span>
+      </div>
+    </div>
+
+    <div class="ig-slides-container">
+      {% for block in section.blocks %}
+        <div class="ig-slide" data-index="{{ forloop.index0 }}" 
+             data-title="{{ block.settings.title | escape }}" 
+             data-thumb="{% if block.settings.thumbnail != blank %}{{ block.settings.thumbnail | image_url: width: 100, height: 100, crop: 'center' }}{% endif %}">
+             
+          {% if block.settings.video_url != blank %}
+            <video class="ig-slide-media ig-video" playsinline webkit-playsinline muted>
+              <source src="{{ block.settings.video_url }}" type="video/mp4">
+            </video>
+          {% elsif block.settings.story_image != blank %}
+            <img class="ig-slide-media ig-image" src="{{ block.settings.story_image | image_url: width: 800 }}" width="{{ block.settings.story_image.width }}" height="{{ block.settings.story_image.height }}" alt="{{ block.settings.title | escape }}" loading="lazy">
+          {% else %}
+            {{ 'lifestyle-1' | placeholder_svg_tag: 'ig-slide-media' }}
+          {% endif %}
+          
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  
+  <button class="ig-modal-nav next">
+    <svg viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>
+  </button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const modal = document.getElementById('ig-story-modal');
+  const thumbs = document.querySelectorAll('.ig-story-thumb-wrapper');
+  const closeBtn = document.querySelector('.ig-modal-close');
+  const overlay = document.querySelector('.ig-modal-overlay');
+  const slides = document.querySelectorAll('.ig-slide');
+  const progressFills = document.querySelectorAll('.ig-progress-fill');
+  const authorImg = document.getElementById('ig-author-img');
+  const authorName = document.getElementById('ig-author-name');
+  
+  const nextBtns = document.querySelectorAll('.ig-modal-nav.next, .ig-tap-zone.next');
+  const prevBtns = document.querySelectorAll('.ig-modal-nav.prev, .ig-tap-zone.prev');
+
+  let currentIndex = 0;
+  let timer;
+  const STORY_DURATION = 5000; // 5 seconds for images
+  let startTime;
+
+  function openModal(index) {
+    currentIndex = index;
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    showSlide(currentIndex);
+  }
+
+  function closeModal() {
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+    clearTimeout(timer);
+    pauseAllVideos();
+    resetProgressBars();
+  }
+
+  function showSlide(index) {
+    clearTimeout(timer);
+    pauseAllVideos();
+    resetProgressBars();
+
+    for(let i = 0; i < index; i++) {
+      progressFills[i].style.width = '100%';
+      progressFills[i].style.transition = 'none';
+    }
+
+    slides.forEach(slide => slide.classList.remove('active'));
+    const currentSlide = slides[index];
+    currentSlide.classList.add('active');
+
+    authorName.innerText = currentSlide.getAttribute('data-title');
+    authorImg.src = currentSlide.getAttribute('data-thumb');
+
+    const video = currentSlide.querySelector('.ig-video');
+    const currentProgress = progressFills[index];
+    currentProgress.style.width = '0%';
+    
+    void currentProgress.offsetWidth; 
+
+    if (video) {
+      video.currentTime = 0;
+      video.play().catch(e => console.log("Autoplay prevented"));
+      currentProgress.style.transition = `width ${video.duration || 10}s linear`;
+      currentProgress.style.width = '100%';
+      
+      video.onended = () => goNext();
+      
+      video.onloadedmetadata = () => {
+        currentProgress.style.transition = `width ${video.duration}s linear`;
+        currentProgress.style.width = '100%';
+      };
+    } else {
+      currentProgress.style.transition = `width ${STORY_DURATION}ms linear`;
+      currentProgress.style.width = '100%';
+      timer = setTimeout(goNext, STORY_DURATION);
+    }
+  }
+
+  function goNext() {
+    if (currentIndex < slides.length - 1) {
+      currentIndex++;
+      showSlide(currentIndex);
+    } else {
+      closeModal();
+    }
+  }
+
+  function goPrev() {
+    if (currentIndex > 0) {
+      currentIndex--;
+      showSlide(currentIndex);
+    } else {
+      showSlide(0); 
+    }
+  }
+
+  function pauseAllVideos() {
+    slides.forEach(slide => {
+      const v = slide.querySelector('.ig-video');
+      if (v) v.pause();
+    });
+  }
+
+  function resetProgressBars() {
+    progressFills.forEach(fill => {
+      fill.style.transition = 'none';
+      fill.style.width = '0%';
+    });
+  }
+
+  thumbs.forEach(thumb => {
+    thumb.addEventListener('click', () => {
+      openModal(parseInt(thumb.getAttribute('data-index')));
+    });
+  });
+
+  closeBtn.addEventListener('click', closeModal);
+  overlay.addEventListener('click', closeModal);
+
+  nextBtns.forEach(btn => btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    goNext();
+  }));
+
+  prevBtns.forEach(btn => btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    goPrev();
+  }));
+});
+</script>
+
+{% schema %}
+{
+  "name": "Instagram Stories",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Title"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#fbf8f1"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "ring_color_1",
+      "label": "Ring Gradient Color 1",
+      "default": "#833ab4"
+    },
+    {
+      "type": "color",
+      "id": "ring_color_2",
+      "label": "Ring Gradient Color 2",
+      "default": "#fd1d1d"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding Top",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding Bottom",
+      "default": 30
+    }
+  ],
+  "blocks": [
+    {
+      "type": "story",
+      "name": "Story",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Story Title",
+          "default": "Our Store"
+        },
+        {
+          "type": "image_picker",
+          "id": "thumbnail",
+          "label": "Thumbnail Image",
+          "info": "This is the circle image shown on the page."
+        },
+        {
+          "type": "image_picker",
+          "id": "story_image",
+          "label": "Story Image",
+          "info": "Image to show inside the popup (Leave empty if using video)"
+        },
+        {
+          "type": "text",
+          "id": "video_url",
+          "label": "Story Video URL (MP4)",
+          "info": "Paste a direct MP4 link (Upload to Settings > Files first). Overrides image if provided."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Instagram Stories",
+      "blocks": [
+        { "type": "story" },
+        { "type": "story" },
+        { "type": "story" },
+        { "type": "story" }
+      ]
+    }
+  ]
+}
+{% endschema %}
